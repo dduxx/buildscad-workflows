@@ -12,12 +12,17 @@ on:
         description: "buildscad version (git tag) to install"
         type: string
         required: false
-        default: "v1.5.0"
+        default: "v1.6.0"
       openscad:
         description: "OpenSCAD snap package to install (openscad or openscad-nightly)"
         type: string
         required: false
         default: "openscad"
+      include_optional:
+        description: "Pass --include-optional to buildscad build (install optional dependencies)"
+        type: boolean
+        required: false
+        default: false
 
 jobs:
   build:
@@ -43,4 +48,9 @@ jobs:
           pip install -e .
 
       - name: Build
-        run: buildscad build
+        run: |
+          if [ "${{ inputs.include_optional }}" = "true" ]; then
+            buildscad build --include-optional
+          else
+            buildscad build
+          fi

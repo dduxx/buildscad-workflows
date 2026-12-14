@@ -12,14 +12,24 @@ on:
         description: "buildscad version (git tag) to install"
         type: string
         required: false
-        default: "v1.5.0"
+        default: "v1.6.0"
       openscad:
         description: "OpenSCAD snap package to install (openscad or openscad-nightly)"
         type: string
         required: false
         default: "openscad"
+      include_optional:
+        description: "Pass --include-optional to buildscad build (install optional dependencies)"
+        type: boolean
+        required: false
+        default: false
       build_artifacts:
         description: "Build and attach the build/ directory to the release"
+        type: boolean
+        required: false
+        default: true
+      zip_artifacts:
+        description: "Zip built artifacts and attach them to the release. When false, the build still runs but nothing is attached."
         type: boolean
         required: false
         default: true
@@ -116,10 +126,11 @@ jobs:
       python_version: ${{ inputs.python_version }}
       buildscad_version: ${{ inputs.buildscad_version }}
       openscad: ${{ inputs.openscad }}
+      include_optional: ${{ inputs.include_optional }}
       filter: ${{ matrix.artifact.filter }}
       name: ${{ matrix.artifact.name }}
       version: ${{ needs.version.outputs.new_version }}
-      zip_artifacts: true
+      zip_artifacts: ${{ inputs.zip_artifacts }}
 
   release:
     needs: [version, build]
@@ -128,14 +139,14 @@ jobs:
 
     steps:
       - name: Download build artifacts
-        if: inputs.build_artifacts
+        if: inputs.build_artifacts && inputs.zip_artifacts
         uses: actions/download-artifact@v4
         with:
           path: artifacts
           merge-multiple: true
 
       - name: Create GitHub Release
-        if: '!inputs.build_artifacts'
+        if: '!inputs.build_artifacts || !inputs.zip_artifacts'
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
@@ -143,7 +154,7 @@ jobs:
           gh release create ${{ needs.version.outputs.tag }} --generate-notes --title "${{ needs.version.outputs.tag }}"
 
       - name: Create GitHub Release with artifacts
-        if: inputs.build_artifacts
+        if: inputs.build_artifacts && inputs.zip_artifacts
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
