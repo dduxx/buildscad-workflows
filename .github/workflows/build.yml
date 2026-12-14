@@ -12,7 +12,7 @@ on:
         description: "buildscad version (git tag) to install"
         type: string
         required: false
-        default: "v1.5.0"
+        default: "v1.6.0"
       openscad:
         description: "OpenSCAD snap package to install (openscad or openscad-nightly)"
         type: string
@@ -23,6 +23,11 @@ on:
         type: string
         required: false
         default: ""
+      include_optional:
+        description: "Pass --include-optional to buildscad build (install optional dependencies)"
+        type: boolean
+        required: false
+        default: false
       name:
         description: "Optional name prefix for the output zip archive"
         type: string
@@ -70,10 +75,14 @@ jobs:
 
       - name: Build
         run: |
+          FLAGS=""
+          if [ "${{ inputs.include_optional }}" = "true" ]; then
+            FLAGS="--include-optional"
+          fi
           if [ -n "${{ inputs.filter }}" ]; then
-            buildscad build -f "${{ inputs.filter }}"
+            buildscad build $FLAGS -f "${{ inputs.filter }}"
           else
-            buildscad build
+            buildscad build $FLAGS
           fi
 
       - name: Zip build artifacts

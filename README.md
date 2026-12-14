@@ -17,17 +17,19 @@ Shared GitHub reusable workflows for [buildscad](https://github.com/dduxx/builds
 | Input | Type | Default | Description |
 |-------|------|---------|-------------|
 | `python_version` | string | `"3.13"` | Python version used to run buildscad |
-| `buildscad_version` | string | `"v1.5.0"` | buildscad version (git tag) to install |
+| `buildscad_version` | string | `"v1.6.0"` | buildscad version (git tag) to install |
 | `openscad` | string | `"openscad"` | OpenSCAD snap package (`openscad` or `openscad-nightly`) |
+| `include_optional` | boolean | `false` | Pass `--include-optional` to `buildscad build` (install optional dependencies) |
 
 ### `build.yml`
 
 | Input | Type | Default | Description |
 |-------|------|---------|-------------|
 | `python_version` | string | `"3.13"` | Python version used to run buildscad |
-| `buildscad_version` | string | `"v1.5.0"` | buildscad version (git tag) to install |
+| `buildscad_version` | string | `"v1.6.0"` | buildscad version (git tag) to install |
 | `openscad` | string | `"openscad"` | OpenSCAD snap package (`openscad` or `openscad-nightly`) |
 | `filter` | string | `""` | Glob filter to select which assemblies to build |
+| `include_optional` | boolean | `false` | Pass `--include-optional` to `buildscad build` (install optional dependencies) |
 | `name` | string | `""` | Optional name prefix for the output zip archive |
 | `version` | string | `""` | Version used in the zip name (falls back to `BUILDSCAD_VERSION`) |
 | `zip_artifacts` | boolean | `false` | Build and zip the `build/` directory into an archive |
@@ -37,9 +39,11 @@ Shared GitHub reusable workflows for [buildscad](https://github.com/dduxx/builds
 | Input | Type | Default | Description |
 |-------|------|---------|-------------|
 | `python_version` | string | `"3.13"` | Python version used to run buildscad |
-| `buildscad_version` | string | `"v1.5.0"` | buildscad version (git tag) to install |
+| `buildscad_version` | string | `"v1.6.0"` | buildscad version (git tag) to install |
 | `openscad` | string | `"openscad"` | OpenSCAD snap package (`openscad` or `openscad-nightly`) |
+| `include_optional` | boolean | `false` | Pass `--include-optional` to `buildscad build` (install optional dependencies) |
 | `build_artifacts` | boolean | `true` | Build and attach the `build/` directory to the release |
+| `zip_artifacts` | boolean | `true` | Zip built artifacts and attach them to the release. When `false`, the build still runs but no artifacts are attached. |
 | `artifacts` | string | `'[{"filter":"","name":""}]'` | JSON array of artifacts to build, each with optional `filter` (glob) and `name` (zip prefix) |
 
 ## Usage
@@ -103,6 +107,27 @@ jobs:
     uses: dduxx/buildscad-workflows/.github/workflows/release.yml@v1.0.1
     with:
       build_artifacts: false
+```
+
+Projects that build as part of the release (e.g. for validation) but do not attach any artifacts:
+
+```yaml
+# .github/workflows/release.yml
+name: Release
+
+on:
+  pull_request:
+    branches: [main]
+    types: [closed]
+
+jobs:
+  release:
+    if: github.event.pull_request.merged == true
+    permissions:
+      contents: write
+    uses: dduxx/buildscad-workflows/.github/workflows/release.yml@v1.0.1
+    with:
+      zip_artifacts: false
 ```
 
 To use OpenSCAD nightly instead of stable, add `with: { openscad: openscad-nightly }`.
